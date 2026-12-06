@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>The Last Company</title>
+<style>
+:root{--bg:#0d1218;--panel:#18212b;--panel2:#202c38;--line:#354454;--gold:#c9a96b;--cream:#eee5d6;--muted:#aab2bc;--red:#b75e59;--green:#6f9b82;--blue:#7896b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#26313d 0,#10161d 48%,#0b1015 100%);color:var(--cream);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.app{max-width:760px;margin:auto;padding:22px 14px 50px}.mast{text-align:center;padding:14px 4px 24px}.eyebrow{font:700 10px/1.6 system-ui;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}.brand{font-size:clamp(29px,7vw,48px);letter-spacing:.035em;margin:4px 0 5px;font-weight:500}.subtitle{font:14px system-ui;color:var(--muted)}
+.panel{background:linear-gradient(145deg,rgba(31,43,55,.97),rgba(20,29,39,.98));border:1px solid var(--line);border-radius:19px;padding:17px;margin:12px 0;box-shadow:0 12px 32px #0003}
+h2{font-size:25px;font-weight:500;margin:0 0 6px}.muted{color:var(--muted);font:14px/1.45 system-ui}.section-kicker{font:700 11px system-ui;letter-spacing:.19em;color:var(--gold);text-transform:uppercase}.pill{display:inline-block;border:1px solid #536273;background:#303d4a;border-radius:30px;padding:5px 10px;font:11px system-ui;letter-spacing:.06em;color:#e3e6e8}.gold{color:var(--gold)}
+.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:16px}
+.hero-card{position:relative;text-align:left;padding:0;border:1px solid #465668;border-radius:15px;background:linear-gradient(155deg,#293745,#1b2631);overflow:hidden;min-width:0;transition:.16s}
+.hero-card.selected{border:2px solid var(--gold);box-shadow:0 0 0 2px #c9a96b2a,0 8px 22px #0005;transform:translateY(-2px)}
+.portrait{height:145px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--glow,#7d6b54),#202b37 66%,#151d26)}
+.portrait:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,#17212b 100%),repeating-linear-gradient(120deg,transparent 0 22px,#ffffff08 23px 24px)}
+.portrait svg{height:145px;width:100%;position:relative;filter:drop-shadow(0 7px 5px #0008)}
+.rarity{position:absolute;right:9px;top:9px;z-index:2}.class-label{position:absolute;left:10px;top:10px;z-index:2;font:700 10px system-ui;letter-spacing:.15em;color:#f0d29a;text-shadow:0 1px 4px #000}
+.hero-info{padding:11px 12px 13px}.hero-name{font-size:20px;margin:1px 0 5px}.hero-tag{font:12px system-ui;color:#bdc5cc;min-height:33px}.ovr-row{display:flex;align-items:center;justify-content:space-between;margin:9px 0 7px}.ovr{font:700 12px system-ui;color:var(--gold)}.statline{font:11px system-ui;color:#d4d9dd;display:flex;gap:9px;flex-wrap:wrap}.abilityline{font:11px system-ui;color:#aeb8c2;margin-top:7px;line-height:1.35}
+.selected-panel{display:flex;justify-content:space-between;align-items:center;gap:10px}.selected-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.chosen-chip{font:12px system-ui;padding:7px 9px;background:#303e49;border:1px solid #687889;border-radius:9px}
+.primary,.secondary,.speed{border:1px solid #8d744b;border-radius:11px;padding:12px 16px;background:linear-gradient(180deg,#a88750,#735a36);font:700 14px system-ui;color:#fff7e9;box-shadow:0 4px 12px #0004}.primary:disabled{opacity:.35;cursor:not-allowed}.secondary,.speed{background:#2c3946;border-color:#526273;color:#e9e5dc;box-shadow:none}.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.screen{display:none}.screen.active{display:block}.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.battle-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.battle-title{font-size:24px}.battle-controls{display:flex;gap:7px}.battle-controls button{padding:10px 12px}
+.arena{position:relative;border:1px solid #576271;border-radius:15px;padding:10px;background:linear-gradient(180deg,#382c2a 0%,#2c2929 46%,#202e2b 100%);overflow:hidden}
+.arena:before{content:"";position:absolute;inset:0;opacity:.13;background-image:radial-gradient(#d8c6a3 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+.side-label{position:relative;display:flex;justify-content:space-between;font:10px system-ui;letter-spacing:.2em;color:#d6c5ae;padding:5px 5px 9px}
+.grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(8,minmax(47px,11vw));gap:4px;padding:3px 0}
+.cell{border:1px solid #ffffff10;border-radius:7px;background:linear-gradient(145deg,#ffffff0a,#00000008);position:relative;min-width:0;box-shadow:inset 0 1px #ffffff08}
+.cell.ally-zone{background:#6e9d8b0b}.cell.enemy-zone{background:#bb71630c}
+.unit{position:absolute;inset:0;border-radius:7px;border:1px solid #b2a17b;background:linear-gradient(180deg,#52616a55,#17212dcc);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;animation:arrive .22s ease-out;overflow:visible;padding:2px 1px;gap:1px}
+.unit.ally{border:1px solid #8dc2a5;background:linear-gradient(180deg,#46695f99,#1b3835ee);box-shadow:0 0 10px #74c6a044}.unit.enemy{border:1px solid #d4867a;background:linear-gradient(180deg,#70494499,#351f24ee);box-shadow:0 0 10px #c56b6544}
+.unit.dead{opacity:.18;filter:grayscale(1)}.unit.attacking{animation:strike .34s ease}.unit.moving{animation:dash .32s ease}.unit.hit{animation:hit .25s ease}.unit .sigil{font-size:clamp(19px,5vw,29px);line-height:1.05;filter:drop-shadow(0 2px 2px #000b)}.unit .uname{font:700 clamp(7px,1.9vw,9px)/1.05 system-ui;max-width:100%;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0 1px;color:#f5eee2;text-shadow:0 1px 3px #000}.hpbar{height:5px;width:88%;background:#111a20;border-radius:5px;margin-top:2px;overflow:hidden;border:1px solid #ffffff22}.hpbar span{display:block;height:100%;background:#8fc29b;transition:width .2s}.enemy .hpbar span{background:#e17d72}.float{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font:900 13px system-ui;color:#ffe5a7;text-shadow:0 2px 4px #000;z-index:8;animation:float .75s forwards;pointer-events:none}.fx{position:absolute;inset:-5px;z-index:7;pointer-events:none;border-radius:50%;animation:burst .38s ease-out forwards}.fx.melee{border:3px solid #ffe3a0;box-shadow:0 0 14px #ffd27b}.fx.magic{background:radial-gradient(circle,#fff8b9aa 0,#f2a34b66 30%,transparent 72%)}.fx.heal{background:radial-gradient(circle,#a9ffd788 0,transparent 72%)}
+@keyframes strike{0%,100%{transform:translateX(0) scale(1)}30%{transform:translateX(5px) scale(1.13)}65%{transform:translateX(-2px) scale(.98)}}@keyframes dash{0%{transform:scale(.8);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}@keyframes hit{0%,100%{filter:none}35%{filter:brightness(2.5) saturate(1.7);transform:translateX(-3px)}}@keyframes burst{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.8);opacity:0}}@keyframes arrive{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}@keyframes float{to{top:-35px;opacity:0}}
+.combat-bottom{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.tactics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tactic{background:#263441;border:1px solid #435567;border-radius:10px;padding:9px}.tactic strong{display:block;font-size:14px}.tactic small{font:11px system-ui;color:var(--muted)}select{width:100%;margin-top:6px;background:#17222c;color:#eee;border:1px solid #536273;border-radius:7px;padding:7px;font:12px system-ui}
+.log{max-height:140px;overflow:auto;font:12px/1.6 system-ui;color:#bdc5cd}.log div{border-bottom:1px solid #ffffff0b;padding:3px 0}.result{text-align:center;padding:12px}.result h2{font-size:29px}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}.statbox{background:#17232d;border:1px solid #3b4c5c;border-radius:9px;padding:8px}.statbox small{display:block;color:var(--muted);font:10px system-ui;letter-spacing:.1em}.statbox strong{font-size:17px}
+@media(min-width:600px){.hero-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.portrait{height:170px}.portrait svg{height:170px}.grid{grid-template-rows:repeat(8,58px)}}
+@media(max-width:370px){.hero-grid{gap:7px}.hero-info{padding:9px}.hero-name{font-size:18px}.portrait{height:120px}.portrait svg{height:120px}.panel{padding:13px}.grid{grid-template-rows:repeat(8,43px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="mast"><div class="eyebrow">A company forged in ruin</div><h1 class="brand">THE LAST COMPANY</h1><div class="subtitle">A fantasy auto-battler · First playable foundation</div></header>
+
+<section id="recruit" class="screen active">
+ <div class="panel"><div class="toprow"><div><h2>Assemble your company</h2><div class="muted">Five strangers. Choose three. No guaranteed team balance. Start near OVR 25; grow toward 85–100.</div></div><span class="pill">CHALLENGING</span></div></div>
+ <div id="offers" class="hero-grid"></div>
+ <div class="panel">
+  <div class="selected-panel"><div><div class="section-kicker">Your company <span id="count">0</span>/3</div><div class="muted" style="margin-top:5px">Choose exactly three heroes to begin.</div></div><button class="secondary" id="reroll">New offers</button></div>
+  <div id="chosen" class="selected-list"></div>
+  <div class="button-row"><button class="primary" id="start" disabled>Enter the Borderlands →</button></div>
+ </div>
+</section>
+
+<section id="battle" class="screen">
+ <div class="panel">
+  <div class="battle-head"><div><div class="section-kicker">ACT I · THE BORDERLANDS</div><div class="battle-title">The Border Road</div><div class="muted" id="battleStatus">Combat in progress</div></div><div class="battle-controls"><button class="secondary" id="pause">Ⅱ Pause</button><button class="speed" id="speed">1×</button></div></div>
+  <div class="arena" style="margin-top:13px">
+   <div class="side-label"><span>HOSTILE FORCE</span><span id="enemyCount">0 REMAINING</span></div>
+   <div id="grid" class="grid"></div>
+   <div class="side-label" style="padding-top:9px"><span>YOUR COMPANY</span><span id="allyCount">3 STANDING</span></div>
+  </div>
+  <div class="combat-bottom">
+   <div><div class="section-kicker" style="margin:5px 0 8px">TACTICAL ORDERS</div><div class="muted">Pause to adjust each hero's target priority.</div><div class="tactics" id="tactics"></div></div>
+   <div class="panel" style="margin:0;padding:12px"><div class="section-kicker" style="margin-bottom:7px">BATTLE LOG</div><div class="log" id="log"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="panel result"><div class="section-kicker">THE BORDER ROAD</div><h2 id="resultTitle">Victory</h2><div class="muted" id="resultText"></div><div class="stat-grid" id="resultStats"></div><div class="button-row" style="justify-content:center"><button class="primary" id="again">Begin another run</button></div></div>
+</section>
+</div>
+<script>
+const heroes=[
+{id:'aldren',name:'Aldren Voss',cls:'Knight',rarity:'Common',ovr:25,hp:155,atk:14,arm:12,spd:0.78,range:1,passive:'Bulwark',active:'Shieldwall',desc:'A steadfast guardian who draws danger away from allies.',sigil:'🛡',glow:'#687d82',color:'#aebfc1',role:'tank'},
+{id:'veyra',name:'Veyra Noct',cls:'Necromancer',rarity:'Common',ovr:26,hp:92,atk:15,arm:3,spd:0.86,range:3,passive:'Grave Tithe',active:'Bone Servant',desc:'Turns fallen enemies into temporary allies.',sigil:'☠',glow:'#6c5474',color:'#c4a8cf',role:'summoner'},
+{id:'orren',name:'Orren Ash',cls:'Mage',rarity:'Common',ovr:25,hp:78,atk:22,arm:2,spd:0.72,range:4,passive:'Cinderheart',active:'Emberfall',desc:'Unleashes volatile fire across clustered foes.',sigil:'✦',glow:'#9b573c',color:'#ef9a68',role:'caster'},
+{id:'sera',name:'Sera Vey',cls:'Rogue',rarity:'Common',ovr:26,hp:86,atk:23,arm:2,spd:1.22,range:1,passive:'Shadowstep',active:'Exposed Wound',desc:'A ruthless duelist who hunts weakened foes.',sigil:'⚔',glow:'#596779',color:'#b7c7d8',role:'assassin'},
+{id:'mira',name:'Mira Thorn',cls:'Ranger',rarity:'Common',ovr:24,hp:94,atk:18,arm:3,spd:0.9,range:4,passive:"Hunter's Eye",active:'Piercing Shot',desc:'A patient archer who picks off distant threats.',sigil:'➶',glow:'#657c56',color:'#c4d1a0',role:'ranged'},
+{id:'cael',name:'Brother Cael',cls:'Cleric',rarity:'Common',ovr:23,hp:112,atk:10,arm:4,spd:0.76,range:3,passive:'Mercy',active:'Renewal',desc:'Keeps the company standing when the fight turns.',sigil:'✚',glow:'#8c805a',color:'#f1d99e',role:'healer'},
+{id:'silex',name:'Silex Marr',cls:'Ironweaver',rarity:'Common',ovr:27,hp:89,atk:20,arm:2,spd:0.88,range:3,passive:'Orbiting Shards',active:'Shrapnel Fan',desc:'Controls blades at impossible angles.',sigil:'✥',glow:'#806c5b',color:'#d8c2a4',role:'ranged'},
+{id:'ilyra',name:'Ilyra Fen',cls:'Druid',rarity:'Common',ovr:25,hp:101,atk:14,arm:3,spd:0.82,range:3,passive:'Bri arling',active:'Wild Growth',desc:'Binds enemies and calls small wild spirits.',sigil:'❧',glow:'#547a62',color:'#b5d6a7',role:'support'},
+{id:'edrik',name:'Edrik Vale',cls:'Aegisknight',rarity:'Common',ovr:27,hp:140,atk:12,arm:7,spd:0.72,range:1,passive:'Aegis',active:'Ward Pulse',desc:'Raises protective barriers for nearby allies.',sigil:'◈',glow:'#657b70',color:'#b6d7a7',role:'tank'},
+{id:'nyx',name:'Nyx Arclight',cls:'Illusionist',rarity:'Common',ovr:25,hp:88,atk:13,arm:2,spd:1.02,range:3,passive:'False Image',active:'Mirror Double',desc:'Confounds foes and redirects their attention.',sigil:'◉',glow:'#575a8a',color:'#b4b7ff',role:'control'},
+{id:'brom',name:'Brom Kest',cls:'Berserker',rarity:'Common',ovr:26,hp:132,atk:25,arm:4,spd:0.94,range:1,passive:'Blood Rush',active:'Rending Blow',desc:'Turns pain into brutal forward momentum.',sigil:'⚒',glow:'#854c43',color:'#e7a18a',role:'bruiser'},
+{id:'aeris',name:'Aeris Vale',cls:'Skywarden',rarity:'Common',ovr:26,hp:96,atk:19,arm:3,spd:1.05,range:3,passive:'Gale Step',active:'Storm Arc',desc:'Cuts through the line with wind and lightning.',sigil:'ϟ',glow:'#526f8b',color:'#a9d9e9',role:'caster'},
+{id:'talan',name:'Talan Rook',cls:'Warrior',rarity:'Common',ovr:24,hp:124,atk:17,arm:6,spd:0.88,range:1,passive:'Veteran',active:'Cleave',desc:'A versatile fighter trained for ugly battles.',sigil:'⚔',glow:'#75634f',color:'#d5c09d',role:'bruiser'},
+{id:'elowen',name:'Elowen Mire',cls:'Edgedancer',rarity:'Common',ovr:26,hp:98,atk:17,arm:3,spd:1.24,range:1,passive:'Slipstream',active:'Flowing Edge',desc:'A fluid skirmisher who is difficult to pin down.',sigil:'❋',glow:'#637b80',color:'#c0e0dc',role:'assassin'},
+{id:'kael',name:'Kael Varyn',cls:'Spellblade',rarity:'Common',ovr:27,hp:108,atk:19,arm:5,spd:0.96,range:1,passive:'Runebound',active:'Arcane Lunge',desc:'Marries steel technique with focused sorcery.',sigil:'✧',glow:'#675b83',color:'#c5b4ed',role:'bruiser'},
+{id:'riven',name:'Riven Dusk',cls:'Druid',rarity:'Common',ovr:24,hp:104,atk:13,arm:4,spd:0.8,range:3,passive:'Rootwarden',active:'Thorn Snare',desc:'Calls the old forest to halt advancing foes.',sigil:'♧',glow:'#536e4e',color:'#c2d8a4',role:'support'}
+];
+const enemies=[
+{name:'Road Cutthroat',sigil:'⚔',hp:66,atk:10,arm:2,spd:0.85,range:1,role:'melee'},
+{name:'Mire Hound',sigil:'🐺',hp:58,atk:12,arm:1,spd:1.25,range:1,role:'assassin'},
+{name:'Hex-Touched',sigil:'✹',hp:54,atk:13,arm:1,spd:0.7,range:3,role:'caster'},
+{name:'Pillager',sigil:'⚒',hp:88,atk:11,arm:4,spd:0.7,range:1,role:'tank'},
+{name:'Grave Archer',sigil:'➶',hp:48,atk:12,arm:1,spd:0.8,range:4,role:'ranged'},
+{name:'Bandit Captain',sigil:'♜',hp:105,atk:15,arm:5,spd:0.75,range:1,role:'tank'}
+];
+const $=id=>document.getElementById(id);let offers=[],selected=[],units=[],timer=null,paused=false,speed=1,tick=0,done=false,logs=[];
+function portrait(h){let c=h.color;return `<svg viewBox="0 0 180 150" aria-hidden="true"><defs><linearGradient id="metal${h.id}" x2="1" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="#26313b"/></linearGradient></defs><path d="M22 150 Q24 105 52 92 L65 83 L61 58 Q58 19 90 16 Q124 19 119 59 L115 84 L132 94 Q157 110 160 150Z" fill="#17212b" stroke="#8b806b" stroke-width="2"/><path d="M58 64 Q46 10 90 9 Q135 15 121 69 L108 57 L100 36 L75 38 L67 60Z" fill="#202a35" stroke="${c}" stroke-width="4"/><path d="M69 62 Q90 79 111 61 L108 94 Q91 112 72 93Z" fill="#bd947b"/><path d="M69 73 L82 77 M98 77 L111 73" stroke="#29242a" stroke-width="5" stroke-linecap="round"/><path d="M73 96 L90 111 L107 96 L130 113 L139 150 L41 150 L50 113Z" fill="url(#metal${h.id})" stroke="${c}" stroke-width="3"/><path d="M78 102 L90 119 L102 102" fill="none" stroke="#e7d7b5" stroke-width="3"/><path d="M55 115 L28 146 M125 115 L151 146" stroke="${c}" stroke-width="8" stroke-linecap="round"/><circle cx="90" cy="54" r="3" fill="#f4e4b7"/><path d="M22 24 L32 9 L42 24 M138 27 L148 12 L158 27" stroke="#c9a96b" stroke-width="2" opacity=".7"/></svg>`}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function makeOffers(){offers=shuffled(heroes).slice(0,5);selected=[];renderOffers()}
+function renderOffers(){$('offers').innerHTML=offers.map(h=>`<button class="hero-card ${selected.includes(h.id)?'selected':''}" data-id="${h.id}" style="--glow:${h.glow}"><div class="portrait"><div class="class-label">${h.cls.toUpperCase()}</div><span class="pill rarity">${h.rarity}</span>${portrait(h)}</div><div class="hero-info"><div class="hero-name">${h.name}</div><div class="hero-tag">${h.desc}</div><div class="ovr-row"><span class="ovr">OVR ${h.ovr} · LVL 1</span><span class="pill">COMMON</span></div><div class="statline"><span>♥ ${h.hp}</span><span>⚔ ${h.atk}</span><span>⬟ ${h.arm}</span><span>➤ ${h.range}</span></div><div class="abilityline"><b>${h.passive}</b> · ${h.active}</div></div></button>`).join('');
+document.querySelectorAll('.hero-card').forEach(b=>b.onclick=()=>{let id=b.dataset.id;if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<3)selected.push(id);renderOffers()});
+$('count').textContent=selected.length;$('chosen').innerHTML=selected.map(id=>{let h=heroes.find(x=>x.id===id);return `<span class="chosen-chip">${h.sigil} ${h.name}</span>`}).join('');$('start').disabled=selected.length!==3}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function addLog(s){logs.unshift(s);$('log').innerHTML=logs.slice(0,12).map(x=>`<div>${x}</div>`).join('')}
+function startBattle(){clearInterval(timer);done=false;paused=false;speed=1;tick=0;logs=[];let allies=selected.map((id,i)=>{let h=heroes.find(x=>x.id===id);return {...h,side:'ally',x:[1,3,5][i],y:6,hpNow:h.hp,max:h.hp,cool:0,priority:'Nearest',alive:true}});let foes=shuffled(enemies).slice(0,4).map((e,i)=>({...e,id:'e'+i,side:'enemy',x:[1,3,5,6][i],y:1,hpNow:e.hp,max:e.hp,cool:0,alive:true,ovr:40}));units=[...allies,...foes];$('pause').textContent='Ⅱ Pause';$('speed').textContent='1×';$('battleStatus').textContent='Combat in progress';renderBattle();renderTactics();addLog('Your company advances along the Border Road.');show('battle');timer=setInterval(step,850)}
+function renderBattle(){let grid=$('grid');grid.innerHTML='';for(let y=0;y<8;y++)for(let x=0;x<7;x++){let c=document.createElement('div');c.className='cell '+(y<3?'enemy-zone':y>4?'ally-zone':'');c.dataset.x=x;c.dataset.y=y;grid.appendChild(c)}
+units.forEach(u=>{if(!u.alive)return;let cell=grid.querySelector(`[data-x="${u.x}"][data-y="${u.y}"]`);if(!cell)return;let el=document.createElement('div');el.className='unit '+u.side+(u.action?' '+u.action:'');el.dataset.uid=u.id;let tint=u.side==='ally'?'#9dd8b5':'#e59a8b';el.style.setProperty('--unit-tint',tint);el.innerHTML=`<div class="sigil">${u.sigil}</div><div class="uname">${u.name}</div><div class="hpbar"><span style="width:${Math.max(0,u.hpNow/u.max*100)}%"></span></div>${u.floatText?`<div class="float">${u.floatText}</div>`:''}${u.fx?`<div class="fx ${u.fx}"></div>`:''}`;cell.appendChild(el)});$('enemyCount').textContent=units.filter(u=>u.side==='enemy'&&u.alive).length+' REMAINING';$('allyCount').textContent=units.filter(u=>u.side==='ally'&&u.alive).length+' STANDING'}
+function renderTactics(){$('tactics').innerHTML=units.filter(u=>u.side==='ally').map(u=>`<div class="tactic"><strong>${u.sigil} ${u.name}</strong><small>${u.cls} · targeting</small><select data-tactic="${u.id}"><option>Nearest</option><option>Lowest HP</option><option>Highest threat</option><option>Backline</option></select></div>`).join('');document.querySelectorAll('[data-tactic]').forEach(s=>{let u=units.find(x=>x.id===s.dataset.tactic);s.value=u.priority;s.onchange=()=>u.priority=s.value})}
+function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+function chooseTarget(u,targets){if(!targets.length)return null;switch(u.priority){case'Lowest HP':return [...targets].sort((a,b)=>a.hpNow/a.max-b.hpNow/b.max)[0];case'Highest threat':return [...targets].sort((a,b)=>b.atk-a.atk)[0];case'Backline':return [...targets].sort((a,b)=>a.range-b.range)[0];default:return [...targets].sort((a,b)=>dist(u,a)-dist(u,b))[0]}}
+function damage(target,amount,source,kind='melee'){let dealt=Math.max(1,amount-(target.arm||0)*.35);target.hpNow=Math.max(0,target.hpNow-dealt);target.floatText='-'+Math.round(dealt);target.fx=kind==='magic'?'magic':'melee';target.action='hit';if(source){source.action='attacking'}setTimeout(()=>{target.floatText='';target.fx='';target.action='';if(source)source.action=''},420);if(target.hpNow<=0&&target.alive){target.alive=false;addLog(`${target.name} falls.`)}}
+function step(){if(paused||done)return;tick++;let living=units.filter(u=>u.alive);for(let u of living){u.cool=Math.max(0,u.cool-1);let targets=units.filter(t=>t.alive&&t.side!==u.side);if(!targets.length)break;let t=chooseTarget(u,targets);if(!t)continue;let range=u.range||1;if(dist(u,t)>range){let dx=Math.sign(t.x-u.x),dy=Math.sign(t.y-u.y);let nx=u.x,ny=u.y;if(Math.abs(t.x-u.x)>=Math.abs(t.y-u.y))nx+=dx;else ny+=dy;let occupied=units.some(o=>o.alive&&o!==u&&o.x===nx&&o.y===ny);if(!occupied){u.x=Math.max(0,Math.min(6,nx));u.y=Math.max(0,Math.min(7,ny));u.action='moving';setTimeout(()=>{u.action=''},350)}continue}
+if(u.cool===0){let ability=(u.side==='ally'&&tick%5===0);let hit=u.atk+(ability?Math.round(u.atk*.8):0);damage(t,hit,u,ability?'magic':'melee');if(ability){addLog(`${u.name} unleashes ${u.active||'a special attack'}!`);if(u.cls==='Mage'||u.cls==='Ironweaver'||u.cls==='Skywarden'){units.filter(v=>v.alive&&v.side!==u.side&&v!==t&&dist(v,t)<=1).forEach(v=>damage(v,Math.round(hit*.45),u,'magic'))}}u.cool=Math.max(1,Math.round(2/(u.spd||.8)));if(u.side==='ally'&&u.cls==='Cleric'&&tick%5===0){let low=units.filter(a=>a.side==='ally'&&a.alive).sort((a,b)=>a.hpNow/a.max-b.hpNow/b.max)[0];if(low){let heal=Math.min(10,low.max-low.hpNow);low.hpNow+=heal;addLog(`${u.name} restores ${low.name} for ${heal}.`)}}}}
+renderBattle();if(!units.some(u=>u.side==='enemy'&&u.alive)){finish(true);return}if(!units.some(u=>u.side==='ally'&&u.alive)){finish(false);return}if(tick>=90){finish(units.filter(u=>u.side==='ally'&&u.alive).length>=2);return}}
+function finish(win){done=true;clearInterval(timer);$('resultTitle').textContent=win?'Victory':'Company Lost';$('resultText').textContent=win?'The road is yours. Your surviving heroes stand ready for the next encounter.':'The company has fallen on the Border Road.';let alive=units.filter(u=>u.side==='ally'&&u.alive).length;$('resultStats').innerHTML=`<div class="statbox"><small>HEROES STANDING</small><strong>${alive}/3</strong></div><div class="statbox"><small>ENEMIES DEFEATED</small><strong>${units.filter(u=>u.side==='enemy'&&!u.alive).length}</strong></div><div class="statbox"><small>COMBAT TICKS</small><strong>${tick}</strong></div><div class="statbox"><small>OUTCOME</small><strong>${win?'Won':'Lost'}</strong></div>`;show('result')}
+$('start').onclick=startBattle;$('reroll').onclick=()=>makeOffers();$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause'};$('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('speed').textContent=speed+'×';clearInterval(timer);timer=setInterval(step,850/speed)};$('again').onclick=()=>{makeOffers();show('recruit')};makeOffers();
+</script>
+</body></html>
